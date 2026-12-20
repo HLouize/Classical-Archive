@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Classical Archive</title>
+
+  <!-- Editorial Google Fonts: Cormorant Garamond (serif) & Instrument Sans (clean metadata/UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Custom organic editorial palette and typography -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F7F4EE',
+            paperCard: '#FBF9F5',
+            ink: {
+              deep: '#3F2D20',
+              muted: '#6F5B4B',
+              rule: '#D8C9B8',
+              soft: '#EAE1D5'
+            },
+            baby: {
+              blue: '#D7E8F5',
+              mid: '#B7D5EA',
+              accent: '#C5DFF2',
+              wash: '#EBF4FA'
+            }
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Instrument Sans"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Subtle handcrafted paper grain texture over warm off-white background */
+    body {
+      background-color: #F7F4EE;
+      color: #3F2D20;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.038;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperNoise)'/%3E%3C/svg%3E");
+    }
+
+    /* Gentle ink/fade transition when drawing a new piece */
+    .card-content {
+      transition: opacity 0.34s ease, transform 0.34s ease;
+    }
+
+    .card-fading {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+
+    /* Subtle scrollbar for collapsible drawers */
+    pre::-webkit-scrollbar,
+    ul::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    pre::-webkit-scrollbar-track,
+    ul::-webkit-scrollbar-track {
+      background: #F7F4EE;
+    }
+    pre::-webkit-scrollbar-thumb,
+    ul::-webkit-scrollbar-thumb {
+      background: #D8C9B8;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-baby-blue selection:text-ink-deep">
+
+  <!-- Centered single-column layout — no sidebar, no top navbar -->
+  <main class="relative z-10 w-full max-w-[780px] mx-auto px-5 sm:px-8 pt-12 sm:pt-16 pb-16 flex-grow flex flex-col justify-center">
+
+    <!-- Editorial Header -->
+    <header class="text-center mb-10 sm:mb-12">
+      <div class="flex items-center justify-center gap-3 mb-4" aria-hidden="true">
+        <span class="w-8 h-[1px] bg-ink-rule"></span>
+        <span class="w-2 h-2 rounded-full bg-baby-mid"></span>
+        <span class="w-8 h-[1px] bg-ink-rule"></span>
+      </div>
+
+      <h1 class="font-serif text-4xl sm:text-5xl font-medium tracking-tight text-ink-deep">
+        Classical Archive
+      </h1>
+      <p class="font-serif italic text-lg sm:text-xl text-ink-muted mt-2 max-w-md mx-auto">
+        A quiet listening notebook — drawn at random across centuries, strings, and silences.
+      </p>
+    </header>
+
+    <!-- Complementary Filter Rows: Era & Work Scale -->
+    <section aria-label="Filter classical works" class="mb-8 sm:mb-10 space-y-4">
+      <!-- Row 1: Era Filter -->
+      <div class="flex flex-col items-center gap-2">
+        <span class="text-[11px] uppercase tracking-[0.16em] text-ink-muted/85 font-medium">
+          Era
+        </span>
+        <div id="era-filters" class="flex flex-wrap items-center justify-center gap-2">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+
+      <!-- Fine hairline divider -->
+      <div class="w-16 h-[1px] bg-ink-rule/60 mx-auto" aria-hidden="true"></div>
+
+      <!-- Row 2: Work Scale / Length Filter -->
+      <div class="flex flex-col items-center gap-2">
+        <span class="text-[11px] uppercase tracking-[0.16em] text-ink-muted/85 font-medium">
+          Work Scale
+        </span>
+        <div id="scale-filters" class="flex flex-wrap items-center justify-center gap-2">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial Piece Card -->
+    <section aria-live="polite" class="bg-paperCard border border-ink-rule rounded-2xl px-6 py-9 sm:px-12 sm:py-12 relative">
+      <!-- Subtle baby-blue bookmark accent -->
+      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-16 h-[3px] bg-baby-mid rounded-b-full" aria-hidden="true"></div>
+
+      <div id="piece-card" class="card-content text-center flex flex-col items-center">
+        <!-- Era & Scale tags -->
+        <div class="flex flex-wrap items-center justify-center gap-2 mb-6">
+          <span id="piece-era" class="inline-block bg-baby-blue text-ink-deep text-[11px] uppercase tracking-[0.14em] font-medium px-3.5 py-1.5 rounded-full">
+            Era
+          </span>
+          <span id="piece-scale" class="inline-block bg-paper text-ink-muted border border-ink-rule text-[11px] uppercase tracking-[0.14em] font-medium px-3.5 py-1.5 rounded-full">
+            Scale
+          </span>
+        </div>
+
+        <!-- Piece Title (clickable YouTube link) -->
+        <h2 class="max-w-xl">
+          <a
+            id="piece-title-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Listen to this piece on YouTube"
+            class="font-serif text-3xl sm:text-4xl md:text-[42px] leading-tight font-medium text-ink-deep hover:text-ink-muted transition-colors duration-200 underline decoration-baby-mid decoration-1 underline-offset-8 hover:decoration-ink-muted"
+          >
+            Drawing a piece...
+          </a>
+        </h2>
+
+        <!-- Composer -->
+        <p id="piece-composer" class="text-sm sm:text-base text-ink-muted mt-5 tracking-wide">
+          Composer
+        </p>
+
+        <!-- Hairline divider -->
+        <div class="w-10 h-[1px] bg-ink-rule my-6" aria-hidden="true"></div>
+
+        <!-- Listen on YouTube button -->
+        <div>
+          <a
+            id="piece-youtube-btn"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 text-sm font-medium text-ink-deep bg-baby-wash hover:bg-baby-blue border border-baby-mid px-5 py-2.5 rounded-xl transition-colors duration-200"
+          >
+            <span>Listen on YouTube</span>
+            <span aria-hidden="true" class="text-ink-muted">↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Draw Control & No-Repeat Progress -->
+    <div class="mt-8 sm:mt-10 flex flex-col items-center gap-3.5">
+      <button
+        id="btn-draw"
+        type="button"
+        class="bg-ink-deep text-paper hover:bg-ink-muted active:scale-[0.99] text-sm sm:text-base font-medium tracking-wide px-8 py-3.5 rounded-xl border border-ink-deep transition-all duration-200 cursor-pointer"
+      >
+        Draw Another Piece
+      </button>
+
+      <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-ink-muted tracking-wide">
+        <span id="archive-counter"></span>
+        <span aria-hidden="true" class="text-ink-rule">·</span>
+        <button
+          id="btn-reset-history"
+          type="button"
+          class="underline decoration-ink-rule hover:text-ink-deep hover:decoration-ink-muted underline-offset-4 transition-colors cursor-pointer"
+        >
+          Reset history
+        </button>
+      </div>
+
+      <p class="text-[11px] text-ink-muted/75 tracking-wide hidden sm:block">
+        Tip: press <kbd class="px-1.5 py-0.5 rounded border border-ink-rule bg-paperCard text-ink-deep font-sans text-[10px]">Space</kbd> to draw another work
+      </p>
+
+      <!-- Subtle cycle notice -->
+      <p id="cycle-notice" class="text-xs italic font-serif text-ink-muted min-h-[1.25rem] text-center"></p>
+    </div>
+
+    <!-- Discreet Collapsible Footer Drawers -->
+    <footer class="mt-10 pt-8 border-t border-ink-rule/75">
+      <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-center">
+        <button
+          id="btn-toggle-history"
+          type="button"
+          aria-expanded="false"
+          aria-controls="drawer-history"
+          class="text-xs sm:text-sm text-ink-muted hover:text-ink-deep underline decoration-ink-rule underline-offset-4 transition-colors cursor-pointer"
+        >
+          Recent History
+        </button>
+
+        <span aria-hidden="true" class="text-ink-rule">·</span>
+
+        <button
+          id="btn-toggle-json"
+          type="button"
+          aria-expanded="false"
+          aria-controls="drawer-json"
+          class="text-xs sm:text-sm text-ink-muted hover:text-ink-deep underline decoration-ink-rule underline-offset-4 transition-colors cursor-pointer"
+        >
+          Inspect JSON Archive (<span id="total-json-count">0</span> works)
+        </button>
+      </div>
+
+      <!-- Drawer 1: Recent History (last 20 drawn pieces) -->
+      <div id="drawer-history" class="hidden mt-6 text-left bg-paperCard border border-ink-rule rounded-2xl p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-ink-rule/70">
+          <span class="text-xs uppercase tracking-[0.14em] text-ink-muted font-medium">
+            Recent History
+          </span>
+          <span id="recent-history-count" class="text-xs text-ink-muted/85"></span>
+        </div>
+        <ul id="recent-history-list" class="divide-y divide-ink-rule/50 max-h-72 overflow-y-auto pr-1">
+          <!-- Rendered via JS -->
+        </ul>
+      </div>
+
+      <!-- Drawer 2: Inspect JSON Archive -->
+      <div id="drawer-json" class="hidden mt-6 text-left">
+        <div class="flex items-center justify-between bg-ink-soft/60 border border-ink-rule border-b-0 rounded-t-xl px-4 py-2.5">
+          <span id="json-filename" class="text-xs font-medium text-ink-muted tracking-wide">
+            classicalArchive.json
+          </span>
+          <button
+            id="btn-copy-json"
+            type="button"
+            class="text-xs font-medium text-ink-deep bg-paper hover:bg-baby-blue border border-ink-rule px-3 py-1 rounded-lg transition-colors cursor-pointer"
+          >
+            Copy JSON
+          </button>
+        </div>
+        <pre id="json-viewer" class="bg-paperCard border border-ink-rule rounded-b-xl p-4 text-xs leading-relaxed text-ink-deep overflow-x-auto max-h-80 font-mono"></pre>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    /**
+     * Helper to build clean, reliable YouTube search URLs for each work.
+     */
+    function buildYouTubeUrl(composer, title) {
+      const query = encodeURIComponent(`${composer} ${title}`).replace(/%20/g, "+");
+      return `https://www.youtube.com/results?search_query=${query}`;
+    }
+
+    /**
+     * Raw compact catalog of 185 authentic classical works across 5 eras
+     * and both scales ("Short Piece" and "Large Work"), transformed into
+     * the clean JSON archive structure on load.
+     */
+    const rawCatalog = [
+      // ===================== BAROQUE (35 works: 17 Short, 18 Large) =====================
+      ["L'Orfeo: Toccata", "Claudio Monteverdi", "Baroque", "Short Piece"],
+      ["L'incoronazione di Poppea: Pur ti miro", "Claudio Monteverdi", "Baroque", "Short Piece"],
+      ["Vespro della Beata Vergine (1610)", "Claudio Monteverdi", "Baroque", "Large Work"],
+      ["L'Orfeo (Complete Opera)", "Claudio Monteverdi", "Baroque", "Large Work"],
+      ["Cello Suite No. 1 in G Major, BWV 1007: Prelude", "Johann Sebastian Bach", "Baroque", "Short Piece"],
+      ["Air on the G String (Orchestral Suite No. 3)", "Johann Sebastian Bach", "Baroque", "Short Piece"],
+      ["Jesu, Joy of Man's Desiring, BWV 147", "Johann Sebastian Bach", "Baroque", "Short Piece"],
+      ["Prelude in C Major, BWV 846 (Well-Tempered Clavier)", "Johann Sebastian Bach", "Baroque", "Short Piece"],
+      ["Goldberg Variations, BWV 988 (Complete)", "Johann Sebastian Bach", "Baroque", "Large Work"],
+      ["Brandenburg Concerto No. 3 in G Major, BWV 1048", "Johann Sebastian Bach", "Baroque", "Large Work"],
+      ["Brandenburg Concerto No. 5 in D Major, BWV 1050", "Johann Sebastian Bach", "Baroque", "Large Work"],
+      ["Concerto for Two Violins in D Minor, BWV 1043", "Johann Sebastian Bach", "Baroque", "Large Work"],
+      ["Mass in B Minor, BWV 232", "Johann Sebastian Bach", "Baroque", "Large Work"],
+      ["Toccata and Fugue in D Minor, BWV 565", "Johann Sebastian Bach", "Baroque", "Large Work"],
+      ["Sarabande in D Minor, HWV 437", "George Frideric Handel", "Baroque", "Short Piece"],
+      ["Lascia ch'io pianga (from Rinaldo)", "George Frideric Handel", "Baroque", "Short Piece"],
+      ["Ombra mai fu (from Serse)", "George Frideric Handel", "Baroque", "Short Piece"],
+      ["Water Music (Complete Suites)", "George Frideric Handel", "Baroque", "Large Work"],
+      ["Music for the Royal Fireworks, HWV 351", "George Frideric Handel", "Baroque", "Large Work"],
+      ["Messiah, HWV 56 (Oratorio)", "George Frideric Handel", "Baroque", "Large Work"],
+      ["The Four Seasons: Winter — Largo", "Antonio Vivaldi", "Baroque", "Short Piece"],
+      ["Lute Concerto in D Major, RV 93: Largo", "Antonio Vivaldi", "Baroque", "Short Piece"],
+      ["The Four Seasons (Complete Concertos)", "Antonio Vivaldi", "Baroque", "Large Work"],
+      ["Gloria in D Major, RV 589", "Antonio Vivaldi", "Baroque", "Large Work"],
+      ["Concerto for Four Violins in B Minor, Op. 3 No. 10", "Antonio Vivaldi", "Baroque", "Large Work"],
+      ["Dido's Lament (When I am laid in earth)", "Henry Purcell", "Baroque", "Short Piece"],
+      ["Abdelazer: Rondeau", "Henry Purcell", "Baroque", "Short Piece"],
+      ["Dido and Aeneas (Complete Opera)", "Henry Purcell", "Baroque", "Large Work"],
+      ["Keyboard Sonata in D Minor, K. 141", "Domenico Scarlatti", "Baroque", "Short Piece"],
+      ["Keyboard Sonata in E Major, K. 380", "Domenico Scarlatti", "Baroque", "Short Piece"],
+      ["Les Indes Galantes: Danse des Sauvages", "Jean-Philippe Rameau", "Baroque", "Short Piece"],
+      ["Concerto Grosso in G Minor, Op. 6 No. 8 (Christmas Concerto)", "Arcangelo Corelli", "Baroque", "Large Work"],
+      ["Canon in D Major", "Johann Pachelbel", "Baroque", "Short Piece"],
+      ["Adagio in G Minor (arr. Giazotto)", "Tomaso Albinoni", "Baroque", "Short Piece"],
+      ["Viola Concerto in G Major, TWV 51:G9", "Georg Philipp Telemann", "Baroque", "Large Work"],
+
+      // ===================== CLASSICAL (32 works: 14 Short, 18 Large) =====================
+      ["Piano Concerto No. 21 in C Major, K. 467: Andante", "Wolfgang Amadeus Mozart", "Classical", "Short Piece"],
+      ["Requiem in D Minor, K. 626: Lacrimosa", "Wolfgang Amadeus Mozart", "Classical", "Short Piece"],
+      ["Ave Verum Corpus, K. 618", "Wolfgang Amadeus Mozart", "Classical", "Short Piece"],
+      ["Piano Sonata No. 11 in A Major: Rondo Alla Turca", "Wolfgang Amadeus Mozart", "Classical", "Short Piece"],
+      ["Symphony No. 40 in G Minor, K. 550", "Wolfgang Amadeus Mozart", "Classical", "Large Work"],
+      ["Symphony No. 41 in C Major, K. 551 'Jupiter'", "Wolfgang Amadeus Mozart", "Classical", "Large Work"],
+      ["Clarinet Concerto in A Major, K. 622", "Wolfgang Amadeus Mozart", "Classical", "Large Work"],
+      ["Piano Concerto No. 23 in A Major, K. 488", "Wolfgang Amadeus Mozart", "Classical", "Large Work"],
+      ["Eine kleine Nachtmusik, K. 525 (Complete)", "Wolfgang Amadeus Mozart", "Classical", "Large Work"],
+      ["The Marriage of Figaro: Overture", "Wolfgang Amadeus Mozart", "Classical", "Short Piece"],
+      ["Symphony No. 94 in G Major 'Surprise': Andante", "Joseph Haydn", "Classical", "Short Piece"],
+      ["String Quartet Op. 76 No. 3 'Emperor': Poco adagio", "Joseph Haydn", "Classical", "Short Piece"],
+      ["Cello Concerto No. 1 in C Major, Hob. VIIb:1", "Joseph Haydn", "Classical", "Large Work"],
+      ["Trumpet Concerto in E-flat Major, Hob. VIIe:1", "Joseph Haydn", "Classical", "Large Work"],
+      ["Symphony No. 104 in D Major 'London'", "Joseph Haydn", "Classical", "Large Work"],
+      ["The Creation (Die Schöpfung)", "Joseph Haydn", "Classical", "Large Work"],
+      ["String Quartet in D Minor, Op. 76 No. 2 'Fifths'", "Joseph Haydn", "Classical", "Large Work"],
+      ["Bagatelle in A Minor 'Für Elise', WoO 59", "Ludwig van Beethoven", "Classical", "Short Piece"],
+      ["Piano Sonata No. 14 'Moonlight': 1st Movement (Adagio sostenuto)", "Ludwig van Beethoven", "Classical", "Short Piece"],
+      ["Piano Sonata No. 8 'Pathétique': 2nd Movement (Adagio cantabile)", "Ludwig van Beethoven", "Classical", "Short Piece"],
+      ["Symphony No. 3 in E-flat Major, Op. 55 'Eroica'", "Ludwig van Beethoven", "Classical", "Large Work"],
+      ["Symphony No. 5 in C Minor, Op. 67", "Ludwig van Beethoven", "Classical", "Large Work"],
+      ["Symphony No. 6 in F Major, Op. 68 'Pastoral'", "Ludwig van Beethoven", "Classical", "Large Work"],
+      ["Violin Concerto in D Major, Op. 61", "Ludwig van Beethoven", "Classical", "Large Work"],
+      ["Piano Sonata No. 23 in F Minor, Op. 57 'Appassionata'", "Ludwig van Beethoven", "Classical", "Large Work"],
+      ["Dance of the Blessed Spirits (from Orfeo ed Euridice)", "Christoph Willibald Gluck", "Classical", "Short Piece"],
+      ["Minuet in E Major (String Quintet Op. 11 No. 5)", "Luigi Boccherini", "Classical", "Short Piece"],
+      ["Musica Notturna delle Strade di Madrid, Op. 30 No. 6", "Luigi Boccherini", "Classical", "Large Work"],
+      ["Sonatina in C Major, Op. 36 No. 1", "Muzio Clementi", "Classical", "Short Piece"],
+      ["Solfeggietto in C Minor, H. 220", "Carl Philipp Emanuel Bach", "Classical", "Short Piece"],
+      ["Flute Concerto in D Minor, Wq. 22", "Carl Philipp Emanuel Bach", "Classical", "Large Work"],
+      ["Trumpet Concerto in E Major", "Johann Nepomuk Hummel", "Classical", "Large Work"],
+
+      // ===================== ROMANTIC (60 works: 28 Short, 32 Large) =====================
+      ["Swan Lake: Scene (Act II Theme)", "Pyotr Ilyich Tchaikovsky", "Romantic", "Short Piece"],
+      ["The Nutcracker: Waltz of the Flowers", "Pyotr Ilyich Tchaikovsky", "Romantic", "Short Piece"],
+      ["The Seasons: June (Barcarolle)", "Pyotr Ilyich Tchaikovsky", "Romantic", "Short Piece"],
+      ["Piano Concerto No. 1 in B-flat Minor, Op. 23", "Pyotr Ilyich Tchaikovsky", "Romantic", "Large Work"],
+      ["Violin Concerto in D Major, Op. 35", "Pyotr Ilyich Tchaikovsky", "Romantic", "Large Work"],
+      ["Symphony No. 6 in B Minor, Op. 74 'Pathétique'", "Pyotr Ilyich Tchaikovsky", "Romantic", "Large Work"],
+      ["Serenade for Strings in C Major, Op. 48", "Pyotr Ilyich Tchaikovsky", "Romantic", "Large Work"],
+      ["Symphony No. 7 in A Major, Op. 92: 2nd Movement (Allegretto)", "Ludwig van Beethoven", "Romantic", "Short Piece"],
+      ["Symphony No. 9 in D Minor, Op. 125 'Choral'", "Ludwig van Beethoven", "Romantic", "Large Work"],
+      ["Piano Concerto No. 5 in E-flat Major, Op. 73 'Emperor'", "Ludwig van Beethoven", "Romantic", "Large Work"],
+      ["String Quartet No. 14 in C-sharp Minor, Op. 131", "Ludwig van Beethoven", "Romantic", "Large Work"],
+      ["Slavonic Dance in E Minor, Op. 72 No. 2", "Antonín Dvořák", "Romantic", "Short Piece"],
+      ["Humoresque No. 7 in G-flat Major, Op. 101", "Antonín Dvořák", "Romantic", "Short Piece"],
+      ["Symphony No. 9 in E Minor, Op. 95 'From the New World'", "Antonín Dvořák", "Romantic", "Large Work"],
+      ["Cello Concerto in B Minor, Op. 104", "Antonín Dvořák", "Romantic", "Large Work"],
+      ["Serenade for Strings in E Major, Op. 22", "Antonín Dvořák", "Romantic", "Large Work"],
+      ["String Quartet No. 12 in F Major, Op. 96 'American'", "Antonín Dvořák", "Romantic", "Large Work"],
+      ["Nabucco: Va, pensiero (Chorus of the Hebrew Slaves)", "Giuseppe Verdi", "Romantic", "Short Piece"],
+      ["La Traviata: Prelude to Act I", "Giuseppe Verdi", "Romantic", "Short Piece"],
+      ["Aida: Triumphal March", "Giuseppe Verdi", "Romantic", "Short Piece"],
+      ["Messa da Requiem (Complete)", "Giuseppe Verdi", "Romantic", "Large Work"],
+      ["Rigoletto (Complete Opera)", "Giuseppe Verdi", "Romantic", "Large Work"],
+      ["Nocturne in E-flat Major, Op. 9 No. 2", "Frédéric Chopin", "Romantic", "Short Piece"],
+      ["Prelude in D-flat Major, Op. 28 No. 15 'Raindrop'", "Frédéric Chopin", "Romantic", "Short Piece"],
+      ["Waltz in C-sharp Minor, Op. 64 No. 2", "Frédéric Chopin", "Romantic", "Short Piece"],
+      ["Ballade No. 1 in G Minor, Op. 23", "Frédéric Chopin", "Romantic", "Large Work"],
+      ["Piano Concerto No. 1 in E Minor, Op. 11", "Frédéric Chopin", "Romantic", "Large Work"],
+      ["Liebestraum No. 3 in A-flat Major", "Franz Liszt", "Romantic", "Short Piece"],
+      ["Consolation No. 3 in D-flat Major", "Franz Liszt", "Romantic", "Short Piece"],
+      ["Piano Sonata in B Minor, S. 178", "Franz Liszt", "Romantic", "Large Work"],
+      ["Intermezzo in A Major, Op. 118 No. 2", "Johannes Brahms", "Romantic", "Short Piece"],
+      ["Hungarian Dance No. 5 in G Minor", "Johannes Brahms", "Romantic", "Short Piece"],
+      ["Symphony No. 3 in F Major, Op. 90", "Johannes Brahms", "Romantic", "Large Work"],
+      ["Symphony No. 4 in E Minor, Op. 98", "Johannes Brahms", "Romantic", "Large Work"],
+      ["Violin Concerto in D Major, Op. 77", "Johannes Brahms", "Romantic", "Large Work"],
+      ["Träumerei (from Kinderszenen, Op. 15)", "Robert Schumann", "Romantic", "Short Piece"],
+      ["Piano Concerto in A Minor, Op. 54", "Robert Schumann", "Romantic", "Large Work"],
+      ["Notturno in F Major, Op. 6 No. 2 (Soirées Musicales)", "Clara Schumann", "Romantic", "Short Piece"],
+      ["Piano Trio in G Minor, Op. 17", "Clara Schumann", "Romantic", "Large Work"],
+      ["Impromptu in G-flat Major, Op. 90 No. 3", "Franz Schubert", "Romantic", "Short Piece"],
+      ["Ständchen (Serenade), D. 957", "Franz Schubert", "Romantic", "Short Piece"],
+      ["Symphony No. 8 in B Minor, D. 759 'Unfinished'", "Franz Schubert", "Romantic", "Large Work"],
+      ["String Quintet in C Major, D. 956", "Franz Schubert", "Romantic", "Large Work"],
+      ["Song Without Words in E Major, Op. 19 No. 1", "Felix Mendelssohn", "Romantic", "Short Piece"],
+      ["Violin Concerto in E Minor, Op. 64", "Felix Mendelssohn", "Romantic", "Large Work"],
+      ["Tristan und Isolde: Prelude and Liebestod", "Richard Wagner", "Romantic", "Large Work"],
+      ["Symphonie Fantastique, Op. 14", "Hector Berlioz", "Romantic", "Large Work"],
+      ["Peer Gynt: Morning Mood", "Edvard Grieg", "Romantic", "Short Piece"],
+      ["Piano Concerto in A Minor, Op. 16", "Edvard Grieg", "Romantic", "Large Work"],
+      ["Prelude in C-sharp Minor, Op. 3 No. 2", "Sergei Rachmaninoff", "Romantic", "Short Piece"],
+      ["Piano Concerto No. 2 in C Minor, Op. 18", "Sergei Rachmaninoff", "Romantic", "Large Work"],
+      ["Symphony No. 5 in C-sharp Minor: Adagietto", "Gustav Mahler", "Romantic", "Short Piece"],
+      ["Symphony No. 2 in C Minor 'Resurrection'", "Gustav Mahler", "Romantic", "Large Work"],
+      ["Turandot: Nessun Dorma", "Giacomo Puccini", "Romantic", "Short Piece"],
+      ["The Swan (from The Carnival of the Animals)", "Camille Saint-Saëns", "Romantic", "Short Piece"],
+      ["Caprice No. 24 in A Minor", "Niccolò Paganini", "Romantic", "Short Piece"],
+      ["Má vlast: Vltava (The Moldau)", "Bedřich Smetana", "Romantic", "Large Work"],
+      ["Finlandia, Op. 26", "Jean Sibelius", "Romantic", "Large Work"],
+      ["Enigma Variations, Op. 36: Nimrod", "Edward Elgar", "Romantic", "Short Piece"],
+      ["Cello Concerto in E Minor, Op. 85", "Edward Elgar", "Romantic", "Large Work"],
+      ["Pictures at an Exhibition (Orchestral Suite)", "Modest Mussorgsky", "Romantic", "Large Work"],
+      ["Scheherazade, Op. 35", "Nikolai Rimsky-Korsakov", "Romantic", "Large Work"],
+      ["Also sprach Zarathustra, Op. 30", "Richard Strauss", "Romantic", "Large Work"],
+
+      // ===================== IMPRESSIONIST (22 works: 13 Short, 9 Large) =====================
+      ["Clair de Lune (from Suite Bergamasque)", "Claude Debussy", "Impressionist", "Short Piece"],
+      ["Arabesque No. 1 in E Major", "Claude Debussy", "Impressionist", "Short Piece"],
+      ["La Fille aux cheveux de lin (Préludes, Book I)", "Claude Debussy", "Impressionist", "Short Piece"],
+      ["Rêverie, L. 68", "Claude Debussy", "Impressionist", "Short Piece"],
+      ["Prélude à l'après-midi d'un faune", "Claude Debussy", "Impressionist", "Large Work"],
+      ["La Mer (Three Symphonic Sketches)", "Claude Debussy", "Impressionist", "Large Work"],
+      ["String Quartet in G Minor, Op. 10", "Claude Debussy", "Impressionist", "Large Work"],
+      ["Pavane pour une infante défunte", "Maurice Ravel", "Impressionist", "Short Piece"],
+      ["Jeux d'eau (Fountains)", "Maurice Ravel", "Impressionist", "Short Piece"],
+      ["Boléro", "Maurice Ravel", "Impressionist", "Large Work"],
+      ["Daphnis et Chloé: Suite No. 2", "Maurice Ravel", "Impressionist", "Large Work"],
+      ["Piano Concerto in G Major", "Maurice Ravel", "Impressionist", "Large Work"],
+      ["Gymnopédie No. 1", "Erik Satie", "Impressionist", "Short Piece"],
+      ["Gnossienne No. 1", "Erik Satie", "Impressionist", "Short Piece"],
+      ["Gnossienne No. 3", "Erik Satie", "Impressionist", "Short Piece"],
+      ["Pavane in F-sharp Minor, Op. 50", "Gabriel Fauré", "Impressionist", "Short Piece"],
+      ["Sicilienne, Op. 78", "Gabriel Fauré", "Impressionist", "Short Piece"],
+      ["Requiem in D Minor, Op. 48", "Gabriel Fauré", "Impressionist", "Large Work"],
+      ["Pines of Rome (Pini di Roma)", "Ottorino Respighi", "Impressionist", "Large Work"],
+      ["Nights in the Gardens of Spain", "Manuel de Falla", "Impressionist", "Large Work"],
+      ["Nocturne for Violin and Piano", "Lili Boulanger", "Impressionist", "Short Piece"],
+      ["D'un matin de printemps", "Lili Boulanger", "Impressionist", "Short Piece"],
+
+      // ===================== MODERN (36 works: 16 Short, 20 Large) =====================
+      ["Romanian Folk Dances, Sz. 56", "Béla Bartók", "Modern", "Short Piece"],
+      ["Allegro Barbaro, Sz. 49", "Béla Bartók", "Modern", "Short Piece"],
+      ["Concerto for Orchestra, Sz. 116", "Béla Bartók", "Modern", "Large Work"],
+      ["Music for Strings, Percussion and Celesta, Sz. 106", "Béla Bartók", "Modern", "Large Work"],
+      ["String Quartet No. 4, Sz. 91", "Béla Bartók", "Modern", "Large Work"],
+      ["Bachianas Brasileiras No. 5: Aria (Cantilena)", "Heitor Villa-Lobos", "Modern", "Short Piece"],
+      ["Bachianas Brasileiras No. 2: The Little Train of the Caipira", "Heitor Villa-Lobos", "Modern", "Short Piece"],
+      ["Prelude No. 1 in E Minor for Guitar", "Heitor Villa-Lobos", "Modern", "Short Piece"],
+      ["Choros No. 1 for Guitar", "Heitor Villa-Lobos", "Modern", "Short Piece"],
+      ["Bachianas Brasileiras No. 4 (Complete)", "Heitor Villa-Lobos", "Modern", "Large Work"],
+      ["Guitar Concerto, W501", "Heitor Villa-Lobos", "Modern", "Large Work"],
+      ["The Rite of Spring (Le Sacre du printemps)", "Igor Stravinsky", "Modern", "Large Work"],
+      ["The Firebird Suite (1919)", "Igor Stravinsky", "Modern", "Large Work"],
+      ["Waltz No. 2 (Suite for Variety Orchestra)", "Dmitri Shostakovich", "Modern", "Short Piece"],
+      ["Piano Concerto No. 2 in F Major: Andante", "Dmitri Shostakovich", "Modern", "Short Piece"],
+      ["Symphony No. 5 in D Minor, Op. 47", "Dmitri Shostakovich", "Modern", "Large Work"],
+      ["String Quartet No. 8 in C Minor, Op. 110", "Dmitri Shostakovich", "Modern", "Large Work"],
+      ["Romeo and Juliet: Dance of the Knights", "Sergei Prokofiev", "Modern", "Short Piece"],
+      ["Peter and the Wolf, Op. 67", "Sergei Prokofiev", "Modern", "Large Work"],
+      ["Piano Concerto No. 3 in C Major, Op. 26", "Sergei Prokofiev", "Modern", "Large Work"],
+      ["Fanfare for the Common Man", "Aaron Copland", "Modern", "Short Piece"],
+      ["Appalachian Spring (Complete Ballet Suite)", "Aaron Copland", "Modern", "Large Work"],
+      ["Rhapsody in Blue", "George Gershwin", "Modern", "Large Work"],
+      ["Metamorphosis One", "Philip Glass", "Modern", "Short Piece"],
+      ["Violin Concerto No. 1", "Philip Glass", "Modern", "Large Work"],
+      ["Oblivion", "Astor Piazzolla", "Modern", "Short Piece"],
+      ["Libertango", "Astor Piazzolla", "Modern", "Short Piece"],
+      ["Danzas Argentinas, Op. 2", "Alberto Ginastera", "Modern", "Short Piece"],
+      ["Masquerade Suite: Waltz", "Aram Khachaturian", "Modern", "Short Piece"],
+      ["Carmina Burana (Complete Cantata)", "Carl Orff", "Modern", "Large Work"],
+      ["The Planets, Op. 32 (Complete Suite)", "Gustav Holst", "Modern", "Large Work"],
+      ["The Lark Ascending", "Ralph Vaughan Williams", "Modern", "Large Work"],
+      ["Adagio for Strings, Op. 11", "Samuel Barber", "Modern", "Short Piece"],
+      ["Spiegel im Spiegel", "Arvo Pärt", "Modern", "Short Piece"],
+      ["Symphony No. 1 in E Minor", "Florence Price", "Modern", "Large Work"],
+      ["Symphony No. 3 in C Minor", "Florence Price", "Modern", "Large Work"]
+    ];
+
+    /**
+     * Full structured JSON archive (188 authentic classical works)
+     * Each entry contains: title, composer, era, scale, youtubeUrl.
+     */
+    const classicalArchive = rawCatalog.map(([title, composer, era, scale]) => ({
+      title,
+      composer,
+      era,
+      scale,
+      youtubeUrl: buildYouTubeUrl(composer, title)
+    }));
+
+    // Filter options
+    const eras = ["All Eras", "Baroque", "Classical", "Romantic", "Impressionist", "Modern"];
+    const scales = [
+      { label: "All Lengths", value: "All Lengths" },
+      { label: "Short Pieces", value: "Short Piece" },
+      { label: "Large Works", value: "Large Work" }
+    ];
+
+    // localStorage keys
+    const STORAGE_HEARD = "classicalArchive_heard_v2";
+    const STORAGE_RECENT = "classicalArchive_recent_v2";
+
+    // Application state
+    let selectedEra = "All Eras";
+    let selectedScale = "All Lengths";
+    let currentPiece = null;
+    let isAnimating = false;
+    let heardKeys = loadStorage(STORAGE_HEARD, []);
+    let recentKeys = loadStorage(STORAGE_RECENT, []);
+
+    // DOM references
+    const eraFiltersEl = document.getElementById("era-filters");
+    const scaleFiltersEl = document.getElementById("scale-filters");
+    const pieceCardEl = document.getElementById("piece-card");
+    const pieceEraEl = document.getElementById("piece-era");
+    const pieceScaleEl = document.getElementById("piece-scale");
+    const pieceTitleLinkEl = document.getElementById("piece-title-link");
+    const pieceComposerEl = document.getElementById("piece-composer");
+    const pieceYoutubeBtnEl = document.getElementById("piece-youtube-btn");
+    const btnDraw = document.getElementById("btn-draw");
+    const archiveCounterEl = document.getElementById("archive-counter");
+    const btnResetHistory = document.getElementById("btn-reset-history");
+    const cycleNoticeEl = document.getElementById("cycle-notice");
+    const btnToggleHistory = document.getElementById("btn-toggle-history");
+    const drawerHistory = document.getElementById("drawer-history");
+    const recentHistoryListEl = document.getElementById("recent-history-list");
+    const recentHistoryCountEl = document.getElementById("recent-history-count");
+    const btnToggleJson = document.getElementById("btn-toggle-json");
+    const drawerJson = document.getElementById("drawer-json");
+    const jsonViewerEl = document.getElementById("json-viewer");
+    const btnCopyJson = document.getElementById("btn-copy-json");
+    const totalJsonCountEl = document.getElementById("total-json-count");
+    const jsonFilenameEl = document.getElementById("json-filename");
+
+    /**
+     * Generates a stable unique key for a piece.
+     */
+    function getPieceKey(piece) {
+      return `${piece.composer}::${piece.title}`;
+    }
+
+    /**
+     * Safely reads an array from localStorage.
+     */
+    function loadStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    /**
+     * Safely writes to localStorage.
+     */
+    function saveStorage(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    /**
+     * Returns all works matching the active Era + Work Scale filters.
+     */
+    function getFilteredWorks() {
+      return classicalArchive.filter((work) => {
+        const eraMatch = selectedEra === "All Eras" || work.era === selectedEra;
+        const scaleMatch = selectedScale === "All Lengths" || work.scale === selectedScale;
+        return eraMatch && scaleMatch;
+      });
+    }
+
+    /**
+     * Renders the Era filter buttons.
+     */
+    function renderEraFilters() {
+      eraFiltersEl.innerHTML = "";
+
+      eras.forEach((era) => {
+        const active = era === selectedEra;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = era;
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+
+        btn.className = active
+          ? "px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-baby-blue text-ink-deep border border-baby-mid transition-all duration-200 cursor-pointer"
+          : "px-4 py-1.5 rounded-full text-xs sm:text-sm font-normal bg-transparent text-ink-muted border border-ink-rule hover:border-ink-muted hover:text-ink-deep hover:bg-paperCard transition-all duration-200 cursor-pointer";
+
+        btn.addEventListener("click", () => {
+          if (selectedEra === era) return;
+          selectedEra = era;
+          cycleNoticeEl.textContent = "";
+          renderEraFilters();
+          drawPiece(true);
+        });
+
+        eraFiltersEl.appendChild(btn);
+      });
+    }
+
+    /**
+     * Renders the Work Scale / Length filter buttons.
+     */
+    function renderScaleFilters() {
+      scaleFiltersEl.innerHTML = "";
+
+      scales.forEach((option) => {
+        const active = option.value === selectedScale;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = option.label;
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+
+        btn.className = active
+          ? "px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-baby-blue text-ink-deep border border-baby-mid transition-all duration-200 cursor-pointer"
+          : "px-4 py-1.5 rounded-full text-xs sm:text-sm font-normal bg-transparent text-ink-muted border border-ink-rule hover:border-ink-muted hover:text-ink-deep hover:bg-paperCard transition-all duration-200 cursor-pointer";
+
+        btn.addEventListener("click", () => {
+          if (selectedScale === option.value) return;
+          selectedScale = option.value;
+          cycleNoticeEl.textContent = "";
+          renderScaleFilters();
+          drawPiece(true);
+        });
+
+        scaleFiltersEl.appendChild(btn);
+      });
+    }
+
+    /**
+     * Updates the subtle progress counter for the current filter selection.
+     */
+    function updateCounter() {
+      const candidates = getFilteredWorks();
+      const total = candidates.length;
+      const heardSet = new Set(heardKeys);
+      const heardInSelection = candidates.filter((w) => heardSet.has(getPieceKey(w))).length;
+
+      archiveCounterEl.textContent = `${heardInSelection} of ${total} heard in this selection`;
+    }
+
+    /**
+     * Renders the Recent History drawer (last 20 drawn pieces).
+     */
+    function renderRecentHistory() {
+      recentHistoryListEl.innerHTML = "";
+      const recentWorks = recentKeys
+        .map((key) => classicalArchive.find((w) => getPieceKey(w) === key))
+        .filter(Boolean);
+
+      recentHistoryCountEl.textContent = `${recentWorks.length} ${recentWorks.length === 1 ? "piece" : "pieces"}`;
+
+      if (recentWorks.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "py-3 text-xs text-ink-muted italic";
+        empty.textContent = "No pieces drawn yet.";
+        recentHistoryListEl.appendChild(empty);
+        return;
+      }
+
+      recentWorks.forEach((work) => {
+        const li = document.createElement("li");
+        li.className = "py-2.5 flex items-center justify-between gap-3";
+
+        const info = document.createElement("div");
+        info.className = "min-w-0";
+
+        const titleLink = document.createElement("a");
+        titleLink.href = work.youtubeUrl;
+        titleLink.target = "_blank";
+        titleLink.rel = "noopener noreferrer";
+        titleLink.className = "block font-serif text-base sm:text-lg text-ink-deep hover:text-ink-muted underline decoration-baby-mid/80 underline-offset-4 truncate";
+        titleLink.textContent = work.title;
+
+        const meta = document.createElement("span");
+        meta.className = "block text-xs text-ink-muted truncate mt-0.5";
+        meta.textContent = `${work.composer} · ${work.era} · ${work.scale}`;
+
+        info.appendChild(titleLink);
+        info.appendChild(meta);
+
+        const ytLink = document.createElement("a");
+        ytLink.href = work.youtubeUrl;
+        ytLink.target = "_blank";
+        ytLink.rel = "noopener noreferrer";
+        ytLink.title = "Listen on YouTube";
+        ytLink.className = "shrink-0 text-xs text-ink-deep bg-baby-wash hover:bg-baby-blue border border-baby-mid/75 px-2.5 py-1 rounded-lg transition-colors";
+        ytLink.textContent = "YouTube ↗";
+
+        li.appendChild(info);
+        li.appendChild(ytLink);
+        recentHistoryListEl.appendChild(li);
+      });
+    }
+
+    /**
+     * Records a drawn work in the no-repeat deck and recent history.
+     */
+    function recordDrawnWork(work) {
+      const key = getPieceKey(work);
+      if (!heardKeys.includes(key)) {
+        heardKeys.push(key);
+        saveStorage(STORAGE_HEARD, heardKeys);
+      }
+
+      recentKeys = [key, ...recentKeys.filter((k) => k !== key)].slice(0, 20);
+      saveStorage(STORAGE_RECENT, recentKeys);
+      renderRecentHistory();
+    }
+
+    /**
+     * No-repeat deck randomizer: never repeats a piece until every work
+     * matching the active Era + Length filters has been drawn.
+     */
+    function drawPiece(withAnimation = true) {
+      if (isAnimating) return;
+
+      const candidates = getFilteredWorks();
+      if (candidates.length === 0) return;
+
+      const heardSet = new Set(heardKeys);
+      let unheard = candidates.filter((w) => !heardSet.has(getPieceKey(w)));
+      let restartedCycle = false;
+
+      if (unheard.length === 0) {
+        // Reset only the pieces belonging to the current selection
+        const selectionKeys = new Set(candidates.map(getPieceKey));
+        heardKeys = heardKeys.filter((k) => !selectionKeys.has(k));
+        saveStorage(STORAGE_HEARD, heardKeys);
+
+        unheard = candidates;
+        if (candidates.length > 1 && currentPiece) {
+          const currentKey = getPieceKey(currentPiece);
+          unheard = candidates.filter((w) => getPieceKey(w) !== currentKey);
+        }
+        restartedCycle = true;
+      }
+
+      const randomIndex = Math.floor(Math.random() * unheard.length);
+      const nextWork = unheard[randomIndex];
+
+      const applyWork = () => {
+        currentPiece = nextWork;
+        pieceEraEl.textContent = nextWork.era;
+        pieceScaleEl.textContent = nextWork.scale;
+        pieceTitleLinkEl.textContent = nextWork.title;
+        pieceTitleLinkEl.href = nextWork.youtubeUrl;
+        pieceComposerEl.textContent = nextWork.composer;
+        pieceYoutubeBtnEl.href = nextWork.youtubeUrl;
+
+        recordDrawnWork(nextWork);
+        updateCounter();
+
+        cycleNoticeEl.textContent = restartedCycle
+          ? "Every work in this selection has been heard — starting a fresh cycle."
+          : "";
+      };
+
+      if (!withAnimation) {
+        applyWork();
+        return;
+      }
+
+      isAnimating = true;
+      pieceCardEl.classList.add("card-fading");
+
+      setTimeout(() => {
+        applyWork();
+        pieceCardEl.classList.remove("card-fading");
+        isAnimating = false;
+      }, 240);
+    }
+
+    /**
+     * Resets the heard deck and recent history, then draws a fresh work.
+     */
+    function resetHistory() {
+      heardKeys = [];
+      recentKeys = [];
+      saveStorage(STORAGE_HEARD, heardKeys);
+      saveStorage(STORAGE_RECENT, recentKeys);
+      cycleNoticeEl.textContent = "Listening history cleared. All works returned to the deck.";
+      drawPiece(true);
+    }
+
+    /**
+     * Toggles the Recent History drawer.
+     */
+    function toggleHistoryDrawer() {
+      const isHidden = drawerHistory.classList.contains("hidden");
+      if (isHidden) {
+        renderRecentHistory();
+        drawerHistory.classList.remove("hidden");
+        btnToggleHistory.setAttribute("aria-expanded", "true");
+        btnToggleHistory.textContent = "Hide Recent History";
+      } else {
+        drawerHistory.classList.add("hidden");
+        btnToggleHistory.setAttribute("aria-expanded", "false");
+        btnToggleHistory.textContent = "Recent History";
+      }
+    }
+
+    /**
+     * Toggles the JSON Archive drawer.
+     */
+    function toggleJsonDrawer() {
+      const isHidden = drawerJson.classList.contains("hidden");
+      if (isHidden) {
+        jsonViewerEl.textContent = JSON.stringify(classicalArchive, null, 2);
+        drawerJson.classList.remove("hidden");
+        btnToggleJson.setAttribute("aria-expanded", "true");
+        btnToggleJson.innerHTML = `Hide JSON Archive (<span id="total-json-count">${classicalArchive.length}</span> works)`;
+      } else {
+        drawerJson.classList.add("hidden");
+        btnToggleJson.setAttribute("aria-expanded", "false");
+        btnToggleJson.innerHTML = `Inspect JSON Archive (<span id="total-json-count">${classicalArchive.length}</span> works)`;
+      }
+    }
+
+    /**
+     * Copies the full JSON archive to the clipboard (iframe-safe).
+     */
+    function copyJsonArchive() {
+      try {
+        const textarea = document.createElement("textarea");
+        textarea.value = JSON.stringify(classicalArchive, null, 2);
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+
+        const originalText = btnCopyJson.textContent;
+        btnCopyJson.textContent = "Copied";
+        setTimeout(() => {
+          btnCopyJson.textContent = originalText;
+        }, 1800);
+      } catch (e) {
+        btnCopyJson.textContent = "Copy failed";
+      }
+    }
+
+    // Event listeners
+    btnDraw.addEventListener("click", () => drawPiece(true));
+    btnResetHistory.addEventListener("click", resetHistory);
+    btnToggleHistory.addEventListener("click", toggleHistoryDrawer);
+    btnToggleJson.addEventListener("click", toggleJsonDrawer);
+    btnCopyJson.addEventListener("click", copyJsonArchive);
+
+    // Spacebar shortcut to draw another piece (when not focused on an interactive element)
+    window.addEventListener("keydown", (event) => {
+      if (event.code !== "Space") return;
+      const tag = document.activeElement ? document.activeElement.tagName : "";
+      if (tag === "BUTTON" || tag === "INPUT" || tag === "TEXTAREA" || tag === "A") return;
+      event.preventDefault();
+      drawPiece(true);
+    });
+
+    // Initialize on load
+    window.addEventListener("DOMContentLoaded", () => {
+      totalJsonCountEl.textContent = classicalArchive.length;
+      jsonFilenameEl.textContent = `classicalArchive.json (${classicalArchive.length} works)`;
+      renderEraFilters();
+      renderScaleFilters();
+      renderRecentHistory();
+      drawPiece(false);
+    });
+  </script>
+</body>
+</html>
